@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="UTF-8">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <title>Smartschool Tweaks</title>
+    <link href="dist/styles.css" rel="stylesheet">
+  </head>
+  <body>
+    <div class="container">
+      <div class="credit-banner">
+        Gemaakt door de enige echte
+        <a
+          class="developer-name"
+          href="https://davidtanasescu.com"
+          target="_blank"
+          >David Tanasescu</a
+        >
+      </div>
+
+      <div class="header">
+        <h1>Smartschool Tweaks</h1>
+        <div class="header-actions">
+          <div class="version-badge">v2.0.0</div>
+          <button class="btn-reset" id="reset-settings" type="button">
+            Reset
+          </button>
+          <button class="btn-save" id="save-settings" type="button">
+            Opslaan
+          </button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-content">
+          <div class="section">
+            <div class="section-header">
+              <h2 class="section-title">Verander je naam</h2>
+              <label
+                aria-label="Schakel naam aanpassen in"
+                class="toggle-wrapper"
+              >
+                <input
+                  class="toggle-input"
+                  id="name-changer-toggle"
+                  type="checkbox"
+                >
+                <div class="toggle-slider"></div>
+              </label>
+            </div>
+
+            <div class="input-section hidden" id="name-section">
+              <div class="input-group">
+                <label class="input-label" for="custom-name">
+                  Aangepaste naam
+                </label>
+                <input
+                  class="input-field"
+                  id="custom-name"
+                  placeholder="Je aangepaste naam"
+                  type="text"
+                >
+              </div>
+            </div>
+          </div>
+
+          <div class="section">
+            <div class="section-header">
+              <h2 class="section-title">Verander je profielfoto</h2>
+              <label
+                aria-label="Schakel profielfoto aanpassen in"
+                class="toggle-wrapper"
+              >
+                <input
+                  class="toggle-input"
+                  id="pfp-changer-toggle"
+                  type="checkbox"
+                >
+                <div class="toggle-slider"></div>
+              </label>
+            </div>
+
+            <div class="pfp-section hidden" id="pfp-changer-section">
+              <div class="pfp-content">
+                <div class="input-group">
+                  <label class="input-label" for="pfpFileInput">
+                    <span>Upload nieuwe afbeelding</span>
+                    <span style="color: #3b82f6">(Sleep & drop of klik)</span>
+                  </label>
+                  <div class="file-input-wrapper">
+                    <label class="file-input-label">
+                      Kies bestand
+                      <input accept="image/*" id="pfpFileInput" type="file">
+                    </label>
+                    <span class="file-name" id="pfpFileName"
+                      >Geen bestand gekozen</span
+                    >
+                  </div>
+                </div>
+                <div class="pfp-preview-wrapper">
+                  <div class="pfp-placeholder" id="pfpPlaceholder">
+                    <svg
+                      aria-label="Profielfoto placeholder"
+                      fill="none"
+                      role="img"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <path
+                        d="M12 6v6m0 0v6m0-6h6m-6 0H6"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="1.5"
+                      />
+                    </svg>
+                  </div>
+                  <img
+                    alt="Profielfoto voorbeeld"
+                    class="pfp-preview hidden"
+                    id="pfpPreview"
+                  >
+                </div>
+                <p class="input-help text-center">
+                  Afbeelding wordt automatisch opgeslagen zonder op de Opslaan
+                  knop te drukken
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="section">
+            <div class="section-header">
+              <h2 class="section-title">Berichten</h2>
+              <label
+                aria-label="Schakel valse berichtenteller in"
+                class="toggle-wrapper"
+              >
+                <input
+                  class="toggle-input"
+                  id="fake-msg-counter-toggle"
+                  type="checkbox"
+                >
+                <div class="toggle-slider"></div>
+              </label>
+            </div>
+
+            <div class="input-section hidden" id="fake-msg-counter-section">
+              <div class="input-group">
+                <label class="input-label" for="msg-counter-value">
+                  Aantal berichten
+                </label>
+                <input
+                  class="input-field"
+                  id="msg-counter-value"
+                  min="0"
+                  placeholder="0"
+                  type="number"
+                >
+                <p class="input-help">
+                  Dit getal zal worden weergegeven als het aantal ongelezen
+                  berichten.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="status-message hidden" id="status-message"></div>
+      </div>
+    </div>
+
+    <div
+      aria-describedby="confirm-message"
+      aria-labelledby="confirm-title"
+      aria-modal="true"
+      class="modal hidden"
+      id="confirm-modal"
+      role="dialog"
+    >
+      <div class="modal-content" role="document">
+        <h2 class="modal-title" id="confirm-title">Bevestigen</h2>
+        <p class="modal-message" id="confirm-message"></p>
+        <div class="modal-actions">
+          <button class="btn-secondary" id="confirm-cancel" type="button">
+            Annuleren
+          </button>
+          <button class="btn-danger" id="confirm-confirm" type="button">
+            Reset
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script defer src="dist/index.js"></script>
+  </body>
+</html>

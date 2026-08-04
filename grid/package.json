@@ -1,0 +1,16 @@
+{
+	"name": "smartschool-grid",
+	"module": "index.ts",
+	"devDependencies": {
+		"@types/bun": "latest",
+		"@types/chrome": "^0.2.5"
+	},
+	"peerDependencies": {
+		"typescript": "^5"
+	},
+	"scripts": {
+		"dev": "bun build src/content.ts --outfile dist/content.js --target browser --watch",
+		"build": "bun build src/content.ts --outfile dist/content.js --target browser && bun run scripts/zip-extension.ts && bun run scripts/zip-extension.ts --firefox"
+	},
+	"type": "module"
+}
