@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="nl">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Smartschool Score Improver</title>
+	<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+	<header class="head">
+		<img src="icons/icon48.png" width="32" height="32" alt="">
+		<div>
+			<h1>Smartschool Score Improver</h1>
+			<p class="sub">Andere kleuren en punten op je resultaten</p>
+		</div>
+	</header>
+
+	<form id="settings">
+		<fieldset>
+			<legend>Kleuren</legend>
+			<label class="toggle"><input type="checkbox" name="colorEnhancementsEnabled"><span>Kleuren verbeteren</span></label>
+			<p class="hint">Geel en oranje worden groen, rood wordt zwart.</p>
+			<label class="toggle"><input type="checkbox" name="keepRedPoints"><span>Rode punten rood laten</span></label>
+		</fieldset>
+
+		<fieldset>
+			<legend>Punten</legend>
+			<label class="toggle"><input type="checkbox" name="flexModeEnabled"><span>100%-modus</span></label>
+			<p class="hint">Elke toets staat op het maximum, bijvoorbeeld 10/10.</p>
+			<label class="toggle"><input type="checkbox" name="realismModeEnabled"><span>Realistische modus (80 tot 100%)</span></label>
+			<p class="hint">Elke toets krijgt een vaste score tussen 80 en 100%.</p>
+			<p class="hint">Alleen op je eigen scherm. Je echte punten in Smartschool veranderen niet.</p>
+		</fieldset>
+	</form>
+
+	<footer class="foot">
+		<span id="status" role="status"></span>
+		<span class="links">
+			<a id="review" href="https://chromewebstore.google.com/detail/conifdhgbdkogpjbmjielkbciclfekif/reviews" target="_blank" rel="noopener">Beoordeel</a>
+			<a href="https://github.com/Alm0stEthical/smartschool-extensions" target="_blank" rel="noopener">Open source</a>
+		</span>
+	</footer>
+	<script src="dist/popup.js"></script>
+</body>
+</html>

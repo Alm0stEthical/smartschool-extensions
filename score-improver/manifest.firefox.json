@@ -1,0 +1,59 @@
+{
+	"manifest_version": 3,
+	"name": "Smartschool Score Improver",
+	"version": "2.6",
+	"description": "Enhance Smartschool grades colors!",
+	"author": "David Tanasescu",
+	"homepage_url": "https://github.com/Alm0stEthical/smartschool-extensions",
+	"icons": {
+		"16": "icons/icon16.png",
+		"32": "icons/icon32.png",
+		"48": "icons/icon48.png",
+		"128": "icons/icon128.png"
+	},
+	"action": {
+		"default_title": "Smartschool Score Improver",
+		"default_popup": "popup.html",
+		"default_icon": {
+			"16": "icons/icon16.png",
+			"32": "icons/icon32.png",
+			"48": "icons/icon48.png",
+			"128": "icons/icon128.png"
+		}
+	},
+	"permissions": [
+		"storage"
+	],
+	"content_scripts": [
+		{
+			"matches": [
+				"https://*.smartschool.be/results/*"
+			],
+			"js": [
+				"dist/hook.js"
+			],
+			"run_at": "document_start",
+			"world": "MAIN"
+		},
+		{
+			"matches": [
+				"https://*.smartschool.be/results/*"
+			],
+			"js": [
+				"dist/content.js"
+			],
+			"run_at": "document_start"
+		}
+	],
+	"browser_specific_settings": {
+		"gecko": {
+			"id": "score-improver@davidtanasescu.com",
+			"strict_min_version": "128.0",
+			"data_collection_permissions": {
+				"required": [
+					"none"
+				]
+			}
+		}
+	}
+}
