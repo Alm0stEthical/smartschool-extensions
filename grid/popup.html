@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="nl">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Smartschool Grid</title>
+	<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+	<header class="head">
+		<img src="icons/icon48.png" width="32" height="32" alt="">
+		<div>
+			<h1>Smartschool Grid</h1>
+			<p class="sub">Percentages in je puntenlijst</p>
+		</div>
+	</header>
+
+	<form id="settings">
+		<fieldset>
+			<legend>Tonen</legend>
+			<label class="toggle"><input type="checkbox" name="coursePercentages"><span>Percentage per vak</span></label>
+			<label class="toggle"><input type="checkbox" name="totalRow"><span>TOTAALPERCENTAGE-rij</span></label>
+			<label class="toggle"><input type="checkbox" name="stickyBar"><span>Totaal per jaar (bij meerdere jaren)</span></label>
+			<label class="toggle"><input type="checkbox" name="headerBadge"><span>Totaal naast de titel</span></label>
+			<label class="toggle"><input type="checkbox" name="periodOverview"><span>Overzicht per periode</span></label>
+			<label class="toggle"><input type="checkbox" name="tooltips"><span>Uitleg berekening bij aanwijzen</span></label>
+			<label class="toggle"><input type="checkbox" name="exportButton"><span>Knop om te exporteren (Excel, CSV)</span></label>
+		</fieldset>
+
+		<fieldset>
+			<legend>Berekening</legend>
+			<label class="toggle"><input type="checkbox" name="skipNonCounting"><span>Evaluaties die niet meetellen overslaan</span></label>
+		</fieldset>
+
+		<fieldset>
+			<legend>Kleuren</legend>
+			<label class="choice"><input type="radio" name="colorScheme" value="smartschool"><span>Smartschool-kleuren <span class="dots"><i style="--c:#a60000"></i><i style="--c:#a64804"></i><i style="--c:#219023"></i><i style="--c:#1a570a"></i><i style="--c:#0b63a4"></i></span></span></label>
+			<label class="choice"><input type="radio" name="colorScheme" value="classic"><span>Klassiek (versie 3.0) <span class="dots"><i style="--c:#c62617"></i><i style="--c:#c25e0b"></i><i style="--c:#a37c00"></i><i style="--c:#3d8f24"></i><i style="--c:#2f6b1a"></i></span></span></label>
+		</fieldset>
+	</form>
+
+	<footer class="foot">
+		<span id="status" role="status"></span>
+		<span class="links">
+			<a id="review" href="https://chromewebstore.google.com/detail/epjdekbdhhhpkpkclookegeabjkpblch/reviews" target="_blank" rel="noopener">Beoordeel</a>
+			<a href="https://github.com/Alm0stEthical/smartschool-extensions" target="_blank" rel="noopener">Open source</a>
+		</span>
+	</footer>
+	<script src="dist/popup.js"></script>
+</body>
+</html>

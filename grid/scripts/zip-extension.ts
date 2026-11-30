@@ -24,9 +24,30 @@ if (existsSync(distZip)) {
 
 mkdirSync(buildDir);
 
+// Chrome refuses to load a content script with a Unicode noncharacter in it ("It isn't UTF-8 encoded").
+for (const script of ["dist/content.js", "dist/netwatch.js", "dist/popup.js"]) {
+	const text = await Bun.file(join(rootDir, script)).text();
+	for (const char of text) {
+		const code = char.codePointAt(0) ?? 0;
+		if ((code >= 0xfdd0 && code <= 0xfdef) || (code & 0xfffe) === 0xfffe) {
+			console.error(
+				`${script} contains U+${code.toString(16).toUpperCase()}, which Chrome refuses. Write it as an escape.`,
+			);
+			process.exit(1);
+		}
+	}
+}
+
 const filesToCopy = [
 	{ src: manifestSource, dest: "manifest.json" },
 	{ src: "dist/content.js", dest: "dist/content.js" },
+	{ src: "dist/netwatch.js", dest: "dist/netwatch.js" },
+	{ src: "styles.css", dest: "styles.css" },
+	{ src: "dist/popup.js", dest: "dist/popup.js" },
+	{ src: "popup.html", dest: "popup.html" },
+	{ src: "popup.css", dest: "popup.css" },
+	{ src: "fonts/CalSansVF.woff2", dest: "fonts/CalSansVF.woff2" },
+	{ src: "fonts/OFL.txt", dest: "fonts/OFL.txt" },
 	{ src: "icons/icon16.png", dest: "icons/icon16.png" },
 	{ src: "icons/icon32.png", dest: "icons/icon32.png" },
 	{ src: "icons/icon48.png", dest: "icons/icon48.png" },
@@ -48,7 +69,8 @@ for (const file of filesToCopy) {
 		copyFileSync(srcPath, destPath);
 		console.log(`Copied ${file.src}`);
 	} else {
-		console.warn(`Missing ${file.src}`);
+		console.error(`Missing ${file.src}`);
+		process.exit(1);
 	}
 }
 

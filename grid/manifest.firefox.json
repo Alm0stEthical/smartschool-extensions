@@ -1,31 +1,50 @@
 {
 	"manifest_version": 3,
-	"name": "Smartschool Grid - Percentages",
-	"version": "3.0",
-	"description": "Automatische percentages in je Smartschool puntenlijst. De veilige en open-source vervanger voor Smarter Smartschool.",
-	"host_permissions": ["*://*.smartschool.be/*"],
+	"name": "Smartschool Grid V2 - Percentages",
+	"version": "4.0",
+	"description": "Je percentage per vak en je totaal, recht in je Smartschool puntenlijst. Met uitleg bij elke berekening en export naar Excel.",
+	"homepage_url": "https://github.com/Alm0stEthical/smartschool-extensions",
 	"icons": {
 		"16": "icons/icon16.png",
 		"32": "icons/icon32.png",
 		"48": "icons/icon48.png",
 		"128": "icons/icon128.png"
 	},
-	"web_accessible_resources": [
-		{
-			"resources": ["icons/*.png"],
-			"matches": ["*://*.smartschool.be/*"]
+	"action": {
+		"default_title": "Smartschool Grid",
+		"default_popup": "popup.html",
+		"default_icon": {
+			"16": "icons/icon16.png",
+			"32": "icons/icon32.png",
+			"48": "icons/icon48.png",
+			"128": "icons/icon128.png"
 		}
-	],
+	},
+	"permissions": ["storage"],
 	"content_scripts": [
 		{
-			"matches": ["*://*.smartschool.be/*"],
+			"matches": ["https://*.smartschool.be/results/*"],
+			"js": ["dist/netwatch.js"],
+			"run_at": "document_start",
+			"world": "MAIN"
+		},
+		{
+			"matches": ["https://*.smartschool.be/results/*"],
 			"js": ["dist/content.js"],
-			"run_at": "document_start"
+			"css": ["styles.css"],
+			"run_at": "document_idle"
+		}
+	],
+	"web_accessible_resources": [
+		{
+			"resources": ["fonts/CalSansVF.woff2"],
+			"matches": ["https://*.smartschool.be/*"]
 		}
 	],
 	"browser_specific_settings": {
 		"gecko": {
 			"id": "smartschool-grid@github.com",
+			"strict_min_version": "128.0",
 			"data_collection_permissions": {
 				"required": ["none"]
 			}

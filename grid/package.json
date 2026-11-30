@@ -1,16 +1,20 @@
 {
 	"name": "smartschool-grid",
-	"module": "index.ts",
-	"devDependencies": {
-		"@types/bun": "latest",
-		"@types/chrome": "^0.2.5"
-	},
-	"peerDependencies": {
-		"typescript": "^5"
-	},
+	"private": true,
+	"type": "module",
 	"scripts": {
-		"dev": "bun build src/content.ts --outfile dist/content.js --target browser --watch",
-		"build": "bun build src/content.ts --outfile dist/content.js --target browser && bun run scripts/zip-extension.ts && bun run scripts/zip-extension.ts --firefox"
+		"dev": "bun build src/content.ts src/popup.ts src/netwatch.ts --outdir dist --target browser --format iife --watch",
+		"build:js": "bun build src/content.ts src/popup.ts src/netwatch.ts --outdir dist --target browser --format iife --minify-syntax --minify-whitespace",
+		"build": "bun run check && bun run build:js && bun run scripts/zip-extension.ts && bun run scripts/zip-extension.ts --firefox",
+		"check": "biome check src scripts && tsc --noEmit -p . && bun test",
+		"fix": "biome check --write src scripts",
+		"test": "bun test"
 	},
-	"type": "module"
+	"devDependencies": {
+		"@biomejs/biome": "^2.6.9",
+		"@types/bun": "^1.4.5",
+		"@types/chrome": "^0.3.9",
+		"happy-dom": "^21.0.4",
+		"typescript": "^7.0.2"
+	}
 }

@@ -1,0 +1,1116 @@
+/*
+ * Smartschool Grid. Every rule is scoped to classes this extension adds.
+ * Flat surfaces, hairline borders and Smartschool's own result colors, so the
+ * additions read as part of Smartschool rather than something bolted on.
+ */
+
+:root {
+	--sg-ink: #1d2433;
+	--sg-muted: #667085;
+	--sg-hairline: rgba(29, 36, 51, 0.1);
+	--sg-surface: #ffffff;
+	--sg-band: #fbf8ef;
+	--sg-band-line: #eadfbd;
+	--sg-track: rgba(29, 36, 51, 0.08);
+	/* Quick start, long soft landing, no overshoot. */
+	--sg-ease: cubic-bezier(0.22, 1, 0.36, 1);
+	--sg-font: "Cal Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+/*
+ * Cal Sans for everything this extension draws. Smartschool sets its own font
+ * on every div and button (`.blueprint div`), so the :root prefix outranks it,
+ * and the elements inside inherit instead of taking Smartschool's font again.
+ */
+:root
+	:is(
+		.sg-inline-percentage,
+		.sg-total-row .cell__course-name,
+		.sg-meter,
+		.sg-total-sticky,
+		.sg-total-badge,
+		.sg-tooltip,
+		.sg-overview,
+		.sg-year-presets,
+		.sg-export__menu
+	) {
+	font-family: var(--sg-font);
+	font-variant-numeric: tabular-nums;
+}
+
+:root
+	:is(
+			.sg-total-sticky,
+			.sg-tooltip,
+			.sg-overview,
+			.sg-year-presets,
+			.sg-export__menu
+		)
+	:is(div, button, input) {
+	font-family: inherit;
+}
+
+/*
+ * Result colors. Smartschool's own variables (the ones its score cells use),
+ * so a theme that restyles Smartschool restyles these too.
+ */
+.sg-level--red {
+	--sg-fg: var(--c-red--700, #a60000);
+	--sg-bg: var(--c-red--100, #ffe6e6);
+}
+.sg-level--orange {
+	--sg-fg: var(--c-orange--700, #a64804);
+	--sg-bg: var(--c-orange--100, #fff0e1);
+}
+.sg-level--green {
+	--sg-fg: var(--c-green--700, #219023);
+	--sg-bg: var(--c-green--100, #eafcea);
+}
+.sg-level--olive {
+	--sg-fg: var(--c-olive--700, #1a570a);
+	--sg-bg: var(--c-olive--100, #e8f2e2);
+}
+.sg-level--blue {
+	--sg-fg: var(--c-blue--700, #0b63a4);
+	--sg-bg: var(--c-blue--100, #e5f3ff);
+}
+
+/* Classic colors from version 3.0 */
+.sg-level--top {
+	--sg-fg: #2f6b1a;
+	--sg-bg: #e6f2df;
+}
+.sg-level--high {
+	--sg-fg: #3d8f24;
+	--sg-bg: #ebf7e5;
+}
+.sg-level--medium {
+	--sg-fg: #8a6a00;
+	--sg-bg: #fdf5d8;
+}
+.sg-level--low {
+	--sg-fg: #b2550a;
+	--sg-bg: #fdeedd;
+}
+.sg-level--fail {
+	--sg-fg: #c62617;
+	--sg-bg: #fde6e4;
+}
+
+[class*="sg-level--"] {
+	color: var(--sg-fg);
+}
+
+/* Percentage chip after a course name */
+.sg-grid .row--course .cell__course-name {
+	display: inline-flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 2px 8px;
+}
+
+.sg-inline-percentage--course {
+	display: inline-block;
+	padding: 2px 7px;
+	border-radius: 7px;
+	background: var(--sg-bg);
+	font-size: 12.5px;
+	font-weight: 600;
+	line-height: 1.35;
+	letter-spacing: 0.01em;
+	white-space: nowrap;
+	transition:
+		box-shadow 160ms ease-out,
+		transform 160ms var(--sg-ease);
+}
+
+.sg-inline-percentage--course[tabindex]:hover {
+	box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sg-fg) 35%, transparent);
+}
+
+/* Entrances: a short fade and rise, staggered down the table. */
+@keyframes sg-enter {
+	from {
+		opacity: 0;
+		transform: translateY(4px);
+	}
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+.sg-inline-percentage,
+.sg-total-badge,
+.sg-total-sticky,
+.sg-overview,
+.sg-year-presets,
+.sg-list-total,
+.sg-meter {
+	animation: sg-enter 460ms var(--sg-ease) both;
+}
+
+.sg-inline-percentage {
+	animation-delay: calc(min(var(--sg-i, 0), 24) * 16ms);
+}
+
+/*
+ * TOTAALPERCENTAGE row: the number in the name cell, and the empty cells
+ * merged into one progress bar that runs across every column.
+ */
+.sg-total-row .cell__content {
+	background: none;
+	border: 0;
+	box-shadow: none;
+}
+
+.sg-total-row .cell__course-name {
+	display: inline-flex;
+	align-items: baseline;
+	gap: 10px;
+	font-size: 12px;
+	font-weight: 600;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: var(--sg-muted);
+}
+
+.sg-inline-percentage--total {
+	font-size: 22px;
+	font-weight: 600;
+	letter-spacing: -0.01em;
+	text-transform: none;
+	line-height: 1;
+}
+
+.sg-total-icon {
+	width: 24px;
+	height: 24px;
+	display: inline-block;
+	margin-right: 4px;
+	border-radius: 7px;
+	background: var(--sg-track);
+}
+
+#results-table .sg-meter-cell {
+	display: inline-flex;
+	align-items: center;
+	background: transparent;
+	box-shadow: none;
+}
+
+.sg-meter {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	width: 100%;
+	padding: 0 4px;
+	box-sizing: border-box;
+}
+
+.sg-meter__track {
+	position: relative;
+	flex: 1;
+	height: 6px;
+	border-radius: 999px;
+	background: var(--sg-track);
+}
+
+.sg-meter__fill {
+	position: absolute;
+	inset: 0 auto 0 0;
+	width: var(--sg-pct, 0%);
+	border-radius: inherit;
+	background: var(--sg-fg);
+	transition: width 900ms var(--sg-ease);
+}
+
+/* The 50% line: passing or not. */
+.sg-meter__pass {
+	position: absolute;
+	left: 50%;
+	top: -4px;
+	bottom: -4px;
+	width: 1.5px;
+	border-radius: 1px;
+	background: rgba(29, 36, 51, 0.28);
+}
+
+.sg-meter__meta {
+	flex: none;
+	font-size: 12px;
+	font-weight: 500;
+	color: var(--sg-muted);
+	white-space: nowrap;
+}
+
+/* Bar above the table */
+.sg-total-sticky {
+	position: sticky;
+	top: 8px;
+	z-index: 10;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 20px;
+	margin: 6px 0 12px;
+	padding: 8px 14px;
+	width: fit-content;
+	max-width: 100%;
+	box-sizing: border-box;
+	border-radius: 12px;
+	color: var(--sg-ink);
+	background: rgba(255, 255, 255, 0.86);
+	-webkit-backdrop-filter: blur(16px) saturate(170%);
+	backdrop-filter: blur(16px) saturate(170%);
+	border: 1px solid var(--sg-hairline);
+	box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 4px 14px rgba(16, 24, 40, 0.05);
+	font-size: 13px;
+}
+
+.sg-sticky-item {
+	display: inline-flex;
+	align-items: baseline;
+	gap: 6px;
+	white-space: nowrap;
+	padding: 2px 6px;
+	margin: -2px -6px;
+	border-radius: 7px;
+	transition: background-color 160ms ease-out;
+}
+
+.sg-sticky-item[tabindex]:hover {
+	background-color: rgba(29, 36, 51, 0.05);
+}
+
+.sg-sticky-label {
+	color: var(--sg-muted);
+	font-weight: 500;
+}
+
+.sg-sticky-item--main .sg-sticky-label {
+	font-size: 11.5px;
+	font-weight: 600;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+}
+
+.sg-sticky-value {
+	font-weight: 600;
+	border-radius: 6px;
+}
+
+.sg-sticky-item--main .sg-sticky-value {
+	font-size: 15px;
+}
+
+/* Total above the "Resultaten" list */
+.sg-list-total {
+	position: static;
+	margin: 10px 0 4px;
+	gap: 4px 14px;
+}
+
+.sg-list-total__meta {
+	font-weight: 500;
+	font-size: 12px;
+	color: var(--sg-muted);
+}
+
+/* "Totaal 66.9%" next to the page title */
+.sg-total-badge {
+	align-self: center;
+	margin-left: 12px;
+	padding: 5px 11px;
+	border-radius: 999px;
+	font-size: 13px;
+	font-weight: 600;
+	white-space: nowrap;
+	color: var(--sg-ink);
+	background: var(--sg-surface);
+	border: 1px solid var(--sg-hairline);
+	box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
+}
+
+.sg-inline-percentage[tabindex],
+.sg-sticky-item[tabindex],
+.sg-total-badge[tabindex] {
+	cursor: help;
+}
+
+.sg-inline-percentage[tabindex]:focus-visible,
+.sg-sticky-item[tabindex]:focus-visible,
+.sg-total-badge[tabindex]:focus-visible {
+	outline: 2px solid var(--c-blue--700, #0b63a4);
+	outline-offset: 2px;
+}
+
+/* Calculation tooltip */
+.sg-tooltip {
+	position: fixed;
+	z-index: 2147483000;
+	width: max-content;
+	max-width: min(420px, calc(100vw - 16px));
+	padding: 12px 14px;
+	border-radius: 12px;
+	color: var(--sg-ink);
+	border: 1px solid rgba(31, 42, 58, 0.12);
+	box-shadow: 0 12px 32px rgba(15, 23, 42, 0.18), 0 2px 6px rgba(15, 23, 42, 0.08);
+	font-size: 13px;
+	line-height: 1.4;
+	pointer-events: none;
+}
+
+.sg-tooltip {
+	opacity: 0;
+	visibility: hidden;
+	transform: translateY(-4px) scale(0.97);
+	transform-origin: top right;
+	background: rgba(255, 255, 255, 0.82);
+	-webkit-backdrop-filter: blur(24px) saturate(180%);
+	backdrop-filter: blur(24px) saturate(180%);
+	transition:
+		opacity 120ms ease-out,
+		transform 160ms var(--sg-ease),
+		visibility 0s linear 160ms;
+	will-change: opacity, transform;
+}
+
+.sg-tooltip[data-side="above"] {
+	transform-origin: bottom left;
+	transform: translateY(4px) scale(0.97);
+}
+
+.sg-tooltip--open,
+.sg-tooltip--open[data-side="above"] {
+	opacity: 1;
+	visibility: visible;
+	transform: none;
+	transition:
+		opacity 180ms var(--sg-ease),
+		transform 280ms var(--sg-ease),
+		visibility 0s;
+}
+
+/* Moving from one percentage to the next: glide instead of blinking. */
+.sg-tooltip--open.sg-tooltip--moving {
+	transition:
+		opacity 180ms var(--sg-ease),
+		transform 280ms var(--sg-ease),
+		left 260ms var(--sg-ease),
+		top 260ms var(--sg-ease),
+		visibility 0s;
+}
+
+.sg-tip-more {
+	margin-top: 2px;
+	color: #6b7686;
+	font-size: 12px;
+}
+
+.sg-tip-head {
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+	gap: 16px;
+	padding-bottom: 8px;
+	margin-bottom: 6px;
+	border-bottom: 1px solid rgba(31, 42, 58, 0.1);
+}
+
+.sg-tip-title {
+	font-weight: 800;
+}
+
+.sg-tip-head .sg-tip-pct {
+	font-size: 18px;
+}
+
+.sg-tip-lines {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto auto auto;
+	column-gap: 12px;
+	row-gap: 2px;
+	max-height: 260px;
+	overflow: hidden;
+}
+
+.sg-tip-line {
+	display: contents;
+}
+
+.sg-tip-label {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	max-width: 220px;
+}
+
+.sg-tip-period {
+	color: #6b7686;
+	font-size: 11px;
+	align-self: center;
+}
+
+.sg-tip-score,
+.sg-tip-pct {
+	font-variant-numeric: tabular-nums;
+	text-align: right;
+	white-space: nowrap;
+}
+
+.sg-tip-pct {
+	font-weight: 800;
+}
+
+.sg-tip-math {
+	margin-top: 8px;
+	padding: 6px 8px;
+	border-radius: 8px;
+	background: #f5f6f8;
+	font-variant-numeric: tabular-nums;
+}
+
+.sg-tip-formula {
+	color: #4b5563;
+	font-size: 12px;
+	word-break: break-word;
+}
+
+.sg-tip-result {
+	font-weight: 800;
+}
+
+/* Doubled class: Smartschool's own p rule (margin 0 0 16px) is more specific than one class. */
+.sg-tip-note.sg-tip-note {
+	margin: 6px 0 0;
+	color: #6b7686;
+	font-size: 11.5px;
+	max-width: 360px;
+}
+
+.sg-tip-skipped {
+	margin-top: 6px;
+	font-size: 12px;
+	color: #6b7686;
+}
+
+.sg-tip-skipped-title {
+	font-weight: 700;
+}
+
+.sg-tip-skipped-line {
+	text-decoration: line-through;
+}
+
+/* "Overzicht per periode" */
+.sg-overview {
+	margin: 0 0 14px;
+	width: fit-content;
+	max-width: 100%;
+	box-sizing: border-box;
+	border: 1px solid rgba(31, 42, 58, 0.12);
+	border-radius: 10px;
+	background: #fff;
+}
+
+.sg-overview {
+	interpolate-size: allow-keywords;
+}
+
+.sg-overview::details-content {
+	block-size: 0;
+	overflow-y: clip;
+	opacity: 0;
+	transition:
+		block-size 420ms var(--sg-ease),
+		opacity 260ms ease-out,
+		content-visibility 420ms allow-discrete;
+}
+
+.sg-overview[open]::details-content {
+	block-size: auto;
+	opacity: 1;
+}
+
+.sg-overview__summary {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 8px 12px;
+	cursor: pointer;
+	font-weight: 800;
+	font-size: 13px;
+	user-select: none;
+	list-style: none;
+	border-radius: 10px;
+	transition: background-color 160ms ease-out;
+}
+
+.sg-overview__summary::-webkit-details-marker {
+	display: none;
+}
+
+.sg-overview__summary::before {
+	content: "";
+	width: 7px;
+	height: 7px;
+	border-right: 2px solid currentColor;
+	border-bottom: 2px solid currentColor;
+	transform: translateY(-2px) rotate(45deg);
+	transition: transform 320ms var(--sg-ease);
+	opacity: 0.6;
+}
+
+.sg-overview[open] > .sg-overview__summary::before {
+	transform: translateY(1px) rotate(225deg);
+}
+
+.sg-overview__summary:hover {
+	background-color: rgba(31, 42, 58, 0.04);
+}
+
+.sg-overview__summary:focus-visible {
+	outline: 2px solid var(--c-blue--700, #0b63a4);
+	outline-offset: 2px;
+}
+
+.sg-overview__table tbody tr {
+	transition: background-color 140ms ease-out;
+}
+
+.sg-overview__table tbody tr:hover {
+	background-color: rgba(31, 42, 58, 0.035);
+}
+
+.sg-overview[open] .sg-overview__summary {
+	border-bottom: 1px solid rgba(31, 42, 58, 0.08);
+}
+
+.sg-overview__section {
+	padding: 8px 12px 12px;
+}
+
+.sg-overview__heading {
+	margin: 4px 0 6px;
+	font-size: 13px;
+	color: var(--c-orange--700, #a64804);
+}
+
+.sg-overview__scroll {
+	overflow-x: auto;
+}
+
+.sg-overview__table {
+	border-collapse: collapse;
+	font-size: 13px;
+	font-variant-numeric: tabular-nums;
+}
+
+.sg-overview__table th,
+.sg-overview__table td {
+	padding: 4px 10px;
+	text-align: right;
+	white-space: nowrap;
+	border-bottom: 1px solid rgba(31, 42, 58, 0.06);
+}
+
+.sg-overview__table th[scope="row"] {
+	text-align: left;
+	font-weight: 600;
+}
+
+.sg-overview__table thead th {
+	font-size: 12px;
+	color: #6b7686;
+	font-weight: 700;
+}
+
+.sg-overview__value {
+	font-weight: 700;
+}
+
+.sg-overview__empty {
+	color: #b0b7c3;
+	font-weight: 400;
+}
+
+.sg-overview__sum,
+.sg-overview__table tfoot td,
+.sg-overview__table tfoot th {
+	font-weight: 900;
+}
+
+.sg-overview__table tfoot th,
+.sg-overview__table tfoot td {
+	border-top: 2px solid rgba(31, 42, 58, 0.15);
+	border-bottom: 0;
+}
+
+.sg-icon {
+	width: 1em;
+	height: 1em;
+	flex: none;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 2;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	vertical-align: -0.125em;
+}
+
+.sg-sticky-item .sg-icon--sigma {
+	align-self: center;
+	color: var(--sg-muted);
+	width: 13px;
+	height: 13px;
+}
+
+.sg-overview__summary .sg-icon {
+	margin-right: 6px;
+	color: var(--sg-muted);
+}
+
+.sg-year-presets__title {
+	display: flex;
+	align-items: center;
+	gap: 5px;
+}
+
+.sg-year-presets__title .sg-icon {
+	width: 12px;
+	height: 12px;
+	color: #e0a800;
+	fill: currentColor;
+	stroke-width: 1.5;
+}
+
+.sg-year-preset__label {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.sg-year-preset__label .sg-icon {
+	width: 14px;
+	height: 14px;
+	opacity: 0.55;
+}
+
+.sg-year-preset--active .sg-year-preset__label .sg-icon {
+	opacity: 0.9;
+}
+
+/* "Snel kiezen" in the school-year dropdown */
+.sg-year-presets {
+	margin-top: 10px;
+	padding-top: 10px;
+	border-top: 1px solid rgba(31, 42, 58, 0.1);
+}
+
+.sg-year-presets__title {
+	margin-bottom: 6px;
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	color: #6b7686;
+}
+
+.sg-year-presets__list {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+	gap: 6px;
+}
+
+/* graden and "Alle jaren": a separate kind of choice, one row of three under a hairline */
+.sg-year-presets__rule {
+	height: 0;
+	margin: 10px 0;
+	border: 0;
+	border-top: 1px solid rgba(31, 42, 58, 0.1);
+}
+
+.sg-year-presets__list--ranges {
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.sg-year-presets__list--ranges .sg-year-preset {
+	align-items: center;
+	text-align: center;
+	padding: 6px 4px;
+}
+
+.sg-year-preset {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 1px;
+	padding: 6px 10px;
+	border: 1px solid rgba(31, 42, 58, 0.15);
+	border-radius: 8px;
+	background: #fff;
+	color: var(--sg-ink);
+	text-align: left;
+	cursor: pointer;
+	font: inherit;
+	transition:
+		transform 220ms var(--sg-ease),
+		box-shadow 220ms var(--sg-ease),
+		border-color 160ms ease-out,
+		background-color 160ms ease-out;
+}
+
+.sg-year-preset:hover {
+	border-color: #e7c75c;
+	background: #fffbea;
+	transform: translateY(-1px);
+	box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+}
+
+.sg-year-preset:active {
+	transform: scale(0.98);
+	box-shadow: none;
+	transition-duration: 80ms;
+}
+
+.sg-year-preset:focus-visible {
+	outline: 2px solid var(--c-blue--700, #0b63a4);
+	outline-offset: 1px;
+}
+
+.sg-year-preset--active {
+	border-color: #e7c75c;
+	background: #fbf3d6;
+	box-shadow: inset 0 0 0 1px #e7c75c;
+}
+
+@keyframes sg-shimmer {
+	from {
+		background-position: 150% 0;
+	}
+	to {
+		background-position: -50% 0;
+	}
+}
+
+.sg-year-preset--busy {
+	cursor: progress;
+	background: linear-gradient(100deg, #fff5cf 30%, #ffe7a0 50%, #fff5cf 70%) 0 0 / 200% 100%;
+	animation: sg-shimmer 1.1s linear infinite;
+}
+
+.sg-year-preset--graad .sg-year-preset__label,
+.sg-year-preset--all .sg-year-preset__label {
+	color: var(--c-blue--700, #0b63a4);
+}
+
+.sg-year-preset__label {
+	font-weight: 800;
+	font-size: 13px;
+}
+
+.sg-year-preset__detail {
+	font-size: 11.5px;
+	color: #6b7686;
+}
+
+@media (max-width: 1100px) {
+	.sg-grid .row--course .cell__course-name {
+		flex-direction: column;
+		align-items: flex-start;
+		white-space: normal;
+		text-overflow: unset;
+	}
+
+	.sg-grid .row--course .cell__content {
+		overflow: visible;
+	}
+}
+
+/*
+ * Smartschool's popovers (school year, periods, filters, calendars) sit in
+ * <body> without a z-index; keep them above our frosted cards.
+ */
+body > .js-bubble {
+	z-index: 100;
+}
+
+/*
+ * Switching school years with a preset: the table fades out while Smartschool
+ * loads, so in-between ranges never show, then the new year fades in.
+ */
+html[data-sg-switching] .table-page__container {
+	opacity: 0;
+	pointer-events: none;
+	transition: opacity 140ms ease-out;
+}
+
+html[data-sg-revealing] .table-page__container {
+	animation: sg-reveal 520ms var(--sg-ease) both;
+}
+
+@keyframes sg-reveal {
+	from {
+		opacity: 0;
+		transform: translateY(6px);
+	}
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+.sg-switch-loader {
+	position: fixed;
+	z-index: 5;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 10px;
+	pointer-events: none;
+	color: var(--sg-muted);
+	font: 500 14px/1 var(--sg-font);
+	/* Only shows when loading takes a moment, so quick switches don't flash it. */
+	animation: sg-reveal 320ms var(--sg-ease) 180ms both;
+}
+
+.sg-switch-loader__spinner {
+	width: 16px;
+	height: 16px;
+	border-radius: 50%;
+	border: 2px solid var(--sg-track);
+	border-top-color: var(--c-orange--500, #f07a1a);
+	animation: sg-spin 700ms linear infinite;
+}
+
+@keyframes sg-spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	html[data-sg-revealing] .table-page__container,
+	.sg-switch-loader {
+		animation: none;
+	}
+
+	.sg-inline-percentage,
+	.sg-total-badge,
+	.sg-total-sticky,
+	.sg-overview,
+	.sg-year-presets,
+	.sg-year-preset--busy {
+		animation: none;
+	}
+
+	.sg-tooltip,
+	.sg-tooltip--open,
+	.sg-tooltip--open.sg-tooltip--moving,
+	.sg-overview::details-content,
+	.sg-overview__summary::before,
+	.sg-year-preset {
+		transition: none;
+	}
+
+	.sg-year-preset:hover {
+		transform: none;
+	}
+}
+
+/* Years: the class and school year line up with the label text, past the icon. */
+.sg-year-presets__list:not(.sg-year-presets__list--ranges) .sg-year-preset__detail {
+	padding-left: 20px;
+}
+
+/* "Exporteren" next to Smartschool's filter buttons */
+.sg-export {
+	position: relative;
+	display: inline-flex;
+	margin-left: 8px;
+}
+
+.sg-export .sg-export__button {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.sg-export__button .sg-icon {
+	margin-right: 6px;
+	width: 15px;
+	height: 15px;
+	stroke-width: 2.25;
+	vertical-align: -3px;
+}
+
+.sg-export__menu {
+	position: absolute;
+	top: calc(100% + 6px);
+	right: 0;
+	z-index: 20;
+	display: grid;
+	gap: 2px;
+	width: max-content;
+	min-width: 240px;
+	padding: 6px;
+	border: 1px solid var(--sg-hairline);
+	border-radius: 10px;
+	background: var(--sg-surface);
+	box-shadow:
+		0 12px 32px rgba(29, 36, 51, 0.14),
+		0 2px 6px rgba(29, 36, 51, 0.08);
+	opacity: 0;
+	visibility: hidden;
+	transform: translateY(-4px) scale(0.98);
+	transform-origin: top left;
+	transition:
+		opacity 160ms var(--sg-ease),
+		transform 260ms var(--sg-ease),
+		visibility 0s linear 260ms;
+}
+
+.sg-export--open .sg-export__menu {
+	opacity: 1;
+	visibility: visible;
+	transform: none;
+	transition:
+		opacity 160ms var(--sg-ease),
+		transform 260ms var(--sg-ease);
+}
+
+.sg-export__item {
+	display: grid;
+	grid-template-columns: 18px 1fr;
+	column-gap: 10px;
+	align-items: center;
+	padding: 8px 10px;
+	border: 0;
+	border-radius: 7px;
+	background: none;
+	color: var(--sg-ink);
+	text-align: left;
+	cursor: pointer;
+}
+
+.sg-export__item:hover,
+.sg-export__item:focus-visible {
+	background: rgba(29, 36, 51, 0.06);
+	outline: none;
+}
+
+.sg-export__item .sg-icon {
+	grid-row: span 2;
+	width: 18px;
+	height: 18px;
+	color: var(--sg-muted);
+}
+
+.sg-export__label {
+	font-family: var(--sg-font);
+	font-size: 14px;
+	line-height: 18px;
+}
+
+.sg-export__extension {
+	color: var(--sg-muted);
+}
+
+.sg-export__hint {
+	font-size: 12px;
+	line-height: 16px;
+	color: var(--sg-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.sg-export__menu {
+		transform: none;
+		transition: none;
+	}
+}
+
+/*
+ * Smartschool++ themes. content.ts sets data-sg-smpp when its color variables
+ * exist, and everything drawn on a surface takes the theme's colors, dark or light.
+ */
+html[data-sg-smpp] {
+	--sg-ink: var(--color-accent);
+	--sg-muted: var(--color-text);
+	--sg-hairline: var(--color-base03);
+	--sg-surface: var(--color-base01);
+	--sg-track: var(--color-base03);
+	--sg-band: var(--color-base02);
+	--sg-band-line: var(--color-base03);
+}
+
+html[data-sg-smpp]
+	:is(.sg-total-sticky, .sg-tooltip, .sg-overview, .sg-year-preset, .sg-export__menu, .sg-switch-loader) {
+	border-color: var(--color-base03);
+	background: var(--color-base01);
+	color: var(--color-text);
+	box-shadow: 0 12px 32px var(--color-shadow, rgba(0, 0, 0, 0.2));
+}
+
+html[data-sg-smpp] :is(.sg-overview, .sg-year-preset, .sg-total-sticky) {
+	box-shadow: none;
+}
+
+html[data-sg-smpp] :is(.sg-tip-head, .sg-overview__table td, .sg-overview__table th) {
+	border-color: var(--color-base03);
+}
+
+html[data-sg-smpp] :is(.sg-tip-title, .sg-overview__summary, .sg-year-presets__title, .sg-tip-more) {
+	color: var(--color-accent);
+}
+
+/* Result colors are dark shades for white paper: mix them toward the theme's text. */
+html[data-sg-smpp] [class*="sg-level--"]:not(.sg-inline-percentage--course) {
+	color: color-mix(in srgb, var(--sg-fg) 55%, var(--color-accent));
+}
+
+html[data-sg-smpp] .sg-total-badge [class*="sg-level--"] {
+	color: var(--sg-fg);
+}
+
+html[data-sg-smpp] .sg-year-preset:hover,
+html[data-sg-smpp] .sg-export__item:hover,
+html[data-sg-smpp] .sg-export__item:focus-visible {
+	border-color: var(--color-accent);
+	background: var(--color-base02);
+}
+
+html[data-sg-smpp] .sg-year-preset--active {
+	border-color: var(--color-accent);
+	background: var(--color-base02);
+	box-shadow: inset 0 0 0 1px var(--color-accent);
+}
+
+html[data-sg-smpp] .sg-year-preset--busy {
+	background: linear-gradient(100deg, var(--color-base02) 30%, var(--color-base03) 50%, var(--color-base02) 70%) 0 0 / 200% 100%;
+}
+
+html[data-sg-smpp] :is(.sg-year-preset--graad, .sg-year-preset--all) .sg-year-preset__label {
+	color: var(--color-accent);
+}
+
+html[data-sg-smpp] .sg-tip-math {
+	background: var(--color-base02);
+}
+
+html[data-sg-smpp] :is(.sg-tip-formula, .sg-tip-period, .sg-tip-note, .sg-tip-skipped, .sg-tip-more) {
+	color: var(--color-text);
+}
+
+html[data-sg-smpp] .sg-tip-result {
+	color: var(--color-accent);
+}
+
+html[data-sg-smpp] .sg-export__item {
+	color: var(--color-accent);
+}
+
+/* Re-created by Smartschool after it was already shown: appear in place, no second entrance. */
+[data-sg-seen] {
+	animation: none;
+}
