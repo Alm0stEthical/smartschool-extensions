@@ -1,220 +1,121 @@
-import { STORAGE_KEYS } from "./constants";
-import type { Settings } from "./types";
-
-export function debounce<T extends (...args: unknown[]) => void>(
-  func: T,
-  wait: number
-): T {
-  let timeout: ReturnType<typeof setTimeout>;
-  const debounced = (...args: Parameters<T>) => {
-    clearTimeout(timeout);
-    timeout = setTimeout(() => func(...args), wait);
-  };
-  return debounced as T;
+export interface Settings {
+	customName: string;
+	fakeMsgCounter: boolean;
+	msgCounterValue: number;
+	nameChanger: boolean;
+	pfpChanger: boolean;
 }
 
-export function waitForElement(
-  selector: string,
-  timeout = 5000
-): Promise<Element> {
-  return new Promise((resolve, reject) => {
-    const element = document.querySelector(selector);
-    if (element) {
-      resolve(element);
-      return;
-    }
+export const DEFAULT_SETTINGS: Readonly<Settings> = {
+	customName: "",
+	fakeMsgCounter: false,
+	msgCounterValue: 0,
+	nameChanger: false,
+	pfpChanger: false,
+};
 
-    const observer = new MutationObserver(() => {
-      const matched = document.querySelector(selector);
-      if (matched) {
-        observer.disconnect();
-        resolve(matched);
-      }
-    });
+export const MAX_COUNTER_VALUE = 99_999;
 
-    observer.observe(document.body, {
-      childList: true,
-      subtree: true,
-    });
+const CSS_URL = /url\(\s*(?<quote>['"]?)(?<url>.*?)\k<quote>\s*\)/gu;
+const TITLE_NAME = /Smartschool \| [^|]+/u;
 
-    setTimeout(() => {
-      observer.disconnect();
-      reject(new Error(`element ${selector} not found within ${timeout}ms`));
-    }, timeout);
-  });
+/** Turns whatever is in storage into a full Settings object, so a missing or broken key falls back to its default. */
+export function normalizeSettings(raw: unknown): Settings {
+	if (!raw || typeof raw !== "object") {
+		return { ...DEFAULT_SETTINGS };
+	}
+	const value = raw as Record<string, unknown>;
+	return {
+		customName:
+			typeof value.customName === "string" ? value.customName.trim() : "",
+		fakeMsgCounter: value.fakeMsgCounter === true,
+		msgCounterValue: parseCounterInput(String(value.msgCounterValue ?? "")),
+		nameChanger: value.nameChanger === true,
+		pfpChanger: value.pfpChanger === true,
+	};
 }
 
-export function getSettings(): Promise<Settings> {
-  return new Promise((resolve, reject) => {
-    chrome.storage.sync.get(STORAGE_KEYS.SETTINGS, (result) => {
-      if (chrome.runtime.lastError) {
-        console.error("failed to get settings:", chrome.runtime.lastError);
-        reject(chrome.runtime.lastError);
-        return;
-      }
-      resolve(
-        (result.settings as Settings) || {
-          customName: "",
-          fakeMsgCounter: false,
-          msgCounterValue: 0,
-          nameChanger: false,
-          pfpChanger: false,
-        }
-      );
-    });
-  });
+/** Reads the message counter field as a whole number from 0 to MAX_COUNTER_VALUE. */
+export function parseCounterInput(value: string): number {
+	const number = Number.parseInt(value.trim(), 10);
+	if (Number.isNaN(number) || number < 0) {
+		return 0;
+	}
+	return Math.min(number, MAX_COUNTER_VALUE);
 }
 
-export function saveSettings(settings: Settings): Promise<void> {
-  return new Promise((resolve, reject) => {
-    chrome.storage.sync.set({ [STORAGE_KEYS.SETTINGS]: settings }, () => {
-      if (chrome.runtime.lastError) {
-        console.error("failed to save settings:", chrome.runtime.lastError);
-        reject(chrome.runtime.lastError);
-        return;
-      }
-      resolve();
-    });
-  });
+// Smartschool asks for the same photo in several sizes: .../plain/1/res/48, .../res/128.
+const PHOTO_SIZE_SUFFIX = /\/res\/\d+$/u;
+
+/** True when both URLs point at the same photo, ignoring size, query string and hash. */
+export function isSamePhoto(a: string, b: string, base: string): boolean {
+	if (!(a && b) || a.startsWith("data:") || b.startsWith("data:")) {
+		return false;
+	}
+	try {
+		const left = new URL(a, base);
+		const right = new URL(b, base);
+		const path = (url: URL) => url.pathname.replace(PHOTO_SIZE_SUFFIX, "");
+		return left.origin === right.origin && path(left) === path(right);
+	} catch {
+		return false;
+	}
 }
 
-export function getProfilePicture(): Promise<string> {
-  return new Promise((resolve, reject) => {
-    chrome.storage.local.get(STORAGE_KEYS.PROFILE_PICTURE, (result) => {
-      if (chrome.runtime.lastError) {
-        console.error(
-          "failed to get profile picture:",
-          chrome.runtime.lastError
-        );
-        reject(chrome.runtime.lastError);
-        return;
-      }
-      resolve((result.profilePicture as string) || "");
-    });
-  });
+/** Replaces every CSS url(...) in a style attribute for which `matches` returns true. */
+export function replaceStyleUrls(
+	style: string,
+	matches: (url: string) => boolean,
+	replacement: string,
+): string {
+	return style.replace(CSS_URL, (whole, _quote: string, url: string) =>
+		matches(url) ? `url("${replacement}")` : whole,
+	);
 }
 
-export function saveProfilePicture(dataUrl: string): Promise<void> {
-  return new Promise((resolve, reject) => {
-    chrome.storage.local.set(
-      { [STORAGE_KEYS.PROFILE_PICTURE]: dataUrl },
-      () => {
-        if (chrome.runtime.lastError) {
-          console.error(
-            "failed to save profile picture:",
-            chrome.runtime.lastError
-          );
-          reject(chrome.runtime.lastError);
-          return;
-        }
-        resolve();
-      }
-    );
-  });
+/** "Smartschool | Jan Peeters" becomes "Smartschool | <customName>". Other titles stay the same. */
+export function replaceTitleName(title: string, customName: string): string {
+	if (!customName) {
+		return title;
+	}
+	return title.replace(TITLE_NAME, `Smartschool | ${customName}`);
 }
 
-export function sendMessageToActiveTab(message: unknown): Promise<void> {
-  return new Promise((resolve, reject) => {
-    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-      if (chrome.runtime.lastError) {
-        console.error("failed to query tabs:", chrome.runtime.lastError);
-        reject(chrome.runtime.lastError);
-        return;
-      }
-
-      const [activeTab] = tabs;
-      if (!activeTab?.id) {
-        reject(new Error("no active tab found"));
-        return;
-      }
-
-      chrome.tabs.sendMessage(activeTab.id, message, () => {
-        if (chrome.runtime.lastError) {
-          console.error(
-            "failed to send message to tab:",
-            chrome.runtime.lastError
-          );
-          reject(chrome.runtime.lastError);
-          return;
-        }
-        resolve();
-      });
-    });
-  });
+/** Replaces the real name inside a text, for greetings like "Welkom Jan Peeters". */
+export function replaceName(
+	text: string,
+	realName: string,
+	customName: string,
+): string {
+	if (!(realName && customName) || realName === customName) {
+		return text;
+	}
+	return text.split(realName).join(customName);
 }
 
-export function isSmartschoolTab(): Promise<boolean> {
-  return new Promise((resolve, reject) => {
-    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-      if (chrome.runtime.lastError) {
-        console.error("failed to query tabs:", chrome.runtime.lastError);
-        reject(chrome.runtime.lastError);
-        return;
-      }
-
-      const [activeTab] = tabs;
-      resolve(activeTab?.url?.includes("smartschool.be") ?? false);
-    });
-  });
+export interface MessagesCounter {
+	counter: number;
+	module: string;
 }
 
-export function createCleanupManager() {
-  const cleanupFunctions: (() => void)[] = [];
-  const intervals: NodeJS.Timeout[] = [];
-  const observers: MutationObserver[] = [];
-
-  return {
-    addCleanup(fn: () => void) {
-      cleanupFunctions.push(fn);
-    },
-
-    addInterval(interval: NodeJS.Timeout) {
-      intervals.push(interval);
-    },
-
-    addObserver(observer: MutationObserver) {
-      observers.push(observer);
-    },
-
-    cleanup() {
-      for (const fn of cleanupFunctions) {
-        try {
-          fn();
-        } catch (error) {
-          console.error("error during cleanup:", error);
-        }
-      }
-
-      for (const interval of intervals) {
-        clearInterval(interval);
-      }
-      for (const observer of observers) {
-        observer.disconnect();
-      }
-
-      cleanupFunctions.length = 0;
-      intervals.length = 0;
-      observers.length = 0;
-    },
-  };
+/** Parses the MessagesCounter entry Smartschool keeps in sessionStorage. */
+export function parseMessagesCounter(
+	raw: string | null,
+): MessagesCounter | null {
+	if (!raw) {
+		return null;
+	}
+	try {
+		const data: unknown = JSON.parse(raw);
+		if (
+			data &&
+			typeof data === "object" &&
+			(data as MessagesCounter).module === "Messages"
+		) {
+			return data as MessagesCounter;
+		}
+	} catch {
+		return null;
+	}
+	return null;
 }
-
-export function validateImageFile(file: File): boolean {
-  return file.type.startsWith("image/");
-}
-
-export function isValidNumber(value: string): boolean {
-  const num = Number.parseInt(value, 10);
-  return !Number.isNaN(num) && num >= 0;
-}
-
-export const debouncedAutoSave = debounce(
-  async (saveFunction: () => Promise<void>) => {
-    try {
-      await saveFunction();
-    } catch (error) {
-      console.error("auto-save failed:", error);
-    }
-  },
-  3000
-);

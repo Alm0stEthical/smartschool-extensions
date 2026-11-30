@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="nl">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Smartschool Tweaks</title>
+	<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+	<header class="head">
+		<img src="icons/icon48.png" width="32" height="32" alt="">
+		<div>
+			<h1>Smartschool Tweaks</h1>
+			<p class="sub">Je naam, foto en berichten aanpassen</p>
+		</div>
+	</header>
+
+	<form id="settings">
+		<fieldset>
+			<legend>Naam</legend>
+			<label class="toggle"><input type="checkbox" name="nameChanger"><span>Andere naam tonen</span></label>
+			<label class="field" id="name-field"><span class="sub">Naam die Smartschool toont</span><input type="text" name="customName" maxlength="80" autocomplete="off" placeholder="Je naam"></label>
+		</fieldset>
+
+		<fieldset>
+			<legend>Profielfoto</legend>
+			<label class="toggle"><input type="checkbox" name="pfpChanger"><span>Andere profielfoto tonen</span></label>
+			<label class="drop" id="photo-drop">
+				<img id="photo-preview" alt="Gekozen profielfoto" hidden>
+				<span class="placeholder" id="photo-placeholder"></span>
+				<span id="photo-label">Kies een afbeelding of sleep ze hierheen</span>
+				<input type="file" id="photo-file" accept="image/*">
+			</label>
+		</fieldset>
+
+		<fieldset>
+			<legend>Berichten</legend>
+			<label class="toggle"><input type="checkbox" name="fakeMsgCounter"><span>Aantal ongelezen berichten aanpassen</span></label>
+			<label class="field" id="counter-field"><span class="sub">Getal bij Berichten</span><input type="number" name="msgCounterValue" min="0" max="99999" step="1" inputmode="numeric"></label>
+		</fieldset>
+		<p class="sub">Alleen op je eigen scherm. Er verandert niets in Smartschool zelf.</p>
+	</form>
+
+	<footer class="foot">
+		<span id="status" role="status"></span>
+		<span class="links">
+			<button type="button" class="button danger" id="reset">Reset</button>
+			<a id="review" href="https://chromewebstore.google.com/detail/nkapofkpgbkekifieeadkdnfnkbjpkpk/reviews" target="_blank" rel="noopener">Beoordeel</a>
+			<a href="https://github.com/Alm0stEthical/smartschool-extensions" target="_blank" rel="noopener">Open source</a>
+		</span>
+	</footer>
+	<script src="dist/popup.js"></script>
+</body>
+</html>
